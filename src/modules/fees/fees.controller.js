@@ -1,67 +1,53 @@
-import Member from "../member/member.model.js";
-import Fees from "./fees.model.js";
+import * as feesService from "./fees.service.js";
+import asyncHandler from "../../common/utils/asyncHandler.js";
 
-export const createFee = async (req, res) => {
-  try {
-    const { memberId, gymPlan, paidAmount, paymentMode, dueDate, notes } =
-      req.body;
+export const createFee = asyncHandler(async (req, res) => {
+  const fee = await feesService.createFee(req.validated.body);
 
-    const member = await Member.findById(memberId);
-    if (!member) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Member not found" });
-    }
+  res.status(201).json({
+    success: true,
+    message: "Fee created successfully",
+    data: fee,
+  });
+});
 
-    const entry = member.gymPlans.find(
-      (item) => String(item.gymPlan) === gymPlan,
-    );
-    if (!entry) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Plan not found for this member" });
-    }
+export const getAllFees = asyncHandler(async (req, res) => {
+  const { items, pagination } = await feesService.getFees(req.validated.query);
 
-    // calculated on the server, so the client can't change the amount
-    const totalAmount = entry.price - (entry.discount ?? 0);
+  res.status(200).json({
+    success: true,
+    message: "Fees fetched successfully",
+    data: items,
+    pagination,
+  });
+});
 
-    if (paidAmount < 0 || paidAmount > totalAmount) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid paid amount" });
-    }
+export const getFeeById = asyncHandler(async (req, res) => {
+  const fee = await feesService.getFeeById(req.validated.params.id);
 
-    const feeRecord = await Fees.create({
-      gymPlan,
-      totalAmount,
-      paidAmount,
-      paymentMode,
-      dueDate,
-      notes,
-    });
+  res.status(200).json({
+    success: true,
+    message: "Fee fetched successfully",
+    data: fee,
+  });
+});
 
-    await Member.findByIdAndUpdate(memberId, {
-      $push: { fees: feeRecord._id },
-    });
+export const addPayment = asyncHandler(async (req, res) => {
+  const fee = await feesService.addPayment(req.validated.params.id, req.validated.body);
 
-    return res.status(201).json({
-      success: true,
-      message: "Fee record is created",
-      data: feeRecord,
-    });
-  } catch (error) {
-    console.error("createFee error:", error);
-    return res.status(500).json({ success: false, message: error.message });
-  }
-};
+  res.status(200).json({
+    success: true,
+    message: "Payment recorded successfully",
+    data: fee,
+  });
+});
 
-export const getAllFees = async (req, res) => {
-  try {
-    const fees = await Fees.find().sort({ _id: -1 });
+export const updateFee = asyncHandler(async (req, res) => {
+  const fee = await feesService.updateFee(req.validated.params.id, req.validated.body);
 
-    return res.status(200).json({ success: true, data: fees });
-  } catch (error) {
-    console.error("getAllFees error:", error);
-    return res.status(500).json({ success: false, message: error.message });
-  }
-};
+  res.status(200).json({
+    success: true,
+    message: "Fee updated successfully",
+    data: fee,
+  });
+});

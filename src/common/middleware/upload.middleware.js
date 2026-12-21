@@ -1,6 +1,7 @@
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import ApiError from "../utils/ApiError.js";
 
 // =====================================================
 // CREATE UPLOADER
@@ -34,7 +35,7 @@ const createUploader = (folderName, options = {}) => {
       if (file.mimetype && file.mimetype.startsWith("image/")) {
         return cb(null, true);
       }
-      return cb(new Error("Only image files are allowed"), false);
+      return cb(new ApiError(400, "Only image files are allowed", "INVALID_FILE_TYPE"), false);
     }
 
     const allowedTypes = [
@@ -50,7 +51,7 @@ const createUploader = (folderName, options = {}) => {
     }
 
     return cb(
-      new Error("Only JPG, JPEG, PNG, WEBP and PDF files are allowed"),
+      new ApiError(400, "Only JPG, JPEG, PNG, WEBP and PDF files are allowed", "INVALID_FILE_TYPE"),
       false
     );
   };

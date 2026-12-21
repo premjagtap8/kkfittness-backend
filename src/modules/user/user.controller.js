@@ -1,90 +1,56 @@
+import * as service from "./user.service.js";
 
-    // fullName:{
-    //     type:String,
-    //     required:true
-    // },
-    // mobileNumber:{
-    //     type:String,
-    //     required:true
-    // },
-    // designation:{
-    //     type:String,
-    //     required:true
-    // },
-    // email:{
-    //     type:String,
-    //     required:true
-    // },
-    // aadharNumber:{
-    //     type:String,
-    //     required:true
-    // },
-    // status:{
-    //     type:String,
-    //     required:true
-    // },
-    // address:{
-    //     type:String,
-    //     required:true
-    // },
-    // city:{
-    //     type:String,
-    //     required:true
-    // },
-    // state:{
-    //     type:String,
-    //     required:true
-    // },
-    // zipcode:{
-    //     type:String,
-    //     required:true
-    // },
-    // password:{
-    //     type:String,
-    //     required:true
-    // }
+// sends any error to your errorHandler
+const wrap = (fn) => async (req, res, next) => {
+  try {
+    await fn(req, res);
+  } catch (err) {
+    next(err);
+  }
+};
 
-import User from "./user.model.js"
+export const createStaff = wrap(async (req, res) => {
+  const data = await service.createStaff(req.validated.body);
+  res.status(201).json({ success: true, message: "Staff created", data });
+});
 
+export const getAllStaff = wrap(async (req, res) => {
+  const data = await service.getAllStaff(req.validated.query);
+  res.json({ success: true, message: "Staff fetched", data });
+});
 
-export const createStaff=async(req,res)=>{
-    console.log("control is inside createStaff")
-    const {fullName,mobileNumber,designation,email,aadharNumber,status,address,city,state,zipCode,password}=req.body
+export const getStaffById = wrap(async (req, res) => {
+  const data = await service.getStaffById(req.params.id);
+  res.json({ success: true, message: "Staff fetched", data });
+});
 
-    console.log(fullName)
-    console.log(mobileNumber)
-    console.log(designation)
-    console.log(email)
-    console.log(aadharNumber)
-    console.log(status)
-    console.log(address)
-    console.log(city)
-    console.log(state)
-    console.log(zipCode)
-    console.log(password)
+export const updateStaff = wrap(async (req, res) => {
+  const data = await service.updateStaff(req.params.id, req.validated.body);
+  res.json({ success: true, message: "Staff updated", data });
+});
 
-    const user=await User.create({
-        fullName,
-        mobileNumber,
-        designation,
-        email,
-        aadharNumber,
-        status,
-        address,
-        city,
-        state,
-        zipCode,
-        password
+export const updateStaffStatus = wrap(async (req, res) => {
+  const data = await service.updateStaffStatus(req.params.id, req.validated.body.status);
+  res.json({ success: true, message: "Status updated", data });
+});
 
-    })
+export const updateStaffPermissions = wrap(async (req, res) => {
+  const data = await service.updateStaffPermissions(req.params.id, req.validated.body.permissions);
+  res.json({ success: true, message: "Permissions saved", data });
+});
 
-    console.log(user)
-}
+export const deleteStaff = wrap(async (req, res) => {
+  await service.deleteStaff(req.params.id);
+  res.json({ success: true, message: "Staff deleted" });
+});
 
+export const resetStaffPassword = wrap(async (req, res) => {
+  await service.resetStaffPassword(req.params.id, req.validated.body.newPassword);
+  res.json({ success: true, message: "Password changed" });
+});
 
-
-export const getAllStaff=async(req,res)=>{
-    console.log("control is inside getAllStaff")
-    const userList=await User.find()
-    
-}
+export const changeMyPassword = wrap(async (req, res) => {
+  const { currentPassword, newPassword } = req.validated.body;
+  await service.changeMyPassword(req.user.id, currentPassword, newPassword);
+  res.json({ success: true, message: "Password changed" });
+});

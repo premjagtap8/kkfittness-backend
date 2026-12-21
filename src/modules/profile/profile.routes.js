@@ -1,34 +1,29 @@
-// import express from "express";
-// import { createMember, getAllMembers ,updateMember,updateMemberMeal} from "./member.controller.js";
-// import { memberPhotoUpload } from "../../common/middleware/upload.middleware.js";
+import { Router } from "express";
+import fs from "fs/promises";
+import * as controller from "./profile.controller.js";
+import * as schemas from "./profile.validation.js";
+import { validate } from "../../common/middleware/validate.middleware.js";
+import { verifyToken, isAdmin } from "../../common/middleware/auth.middleware.js";
+import { createUploader } from "../../common/middleware/upload.middleware.js";
 
+const router = Router();
 
-// const router = express.Router();
+// logo: images only, max 2 MB, frontend field name must be "logo"
+const logoUpload = createUploader("profile", { imagesOnly: true, maxFiles: 1, maxSize: 2 * 1024 * 1024 });
 
-// // "photo" must match the field name used in the frontend FormData
-// router.post("/", memberPhotoUpload.single("photo"), createMember);
+router.use(verifyToken);
 
-// router.get("/", getAllMembers);
+// any logged-in user can read it (staff need the gym name and logo for the header)
+router.get("/", controller.getProfile);
 
+// admin only; multer runs first so the text fields reach validate()
+router.put("/", isAdmin, logoUpload.single("logo"), validate({ body: schemas.updateProfileSchema }), controller.updateProfile);
 
-// router.patch("/:id/plans",updateMember)
+// If anything fails after multer already saved the logo (validation error, database error ...),
+// delete the uploaded file again so it does not stay on the disk for nothing.
+router.use(async (err, req, res, next) => {
+  if (req.file?.path) await fs.unlink(req.file.path).catch(() => {});
+  next(err);
+});
 
-
-// router.patch("/:id/mealPlan",updateMemberMeal)
-
-// export default router;
-
-import { createProfile } from "./profile.controller.js"
-
-
-import express from "express"
-
-
-const router=express.Router()
-
-
-router.post("/",createProfile)
-
-
-
-export default router
+export default router;

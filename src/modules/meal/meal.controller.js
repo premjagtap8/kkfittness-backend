@@ -1,44 +1,30 @@
+import * as mealService from "./meal.service.js";
+import asyncHandler from "../../common/utils/asyncHandler.js";
 
+const send = (res, status, message, data) =>
+  res.status(status).json({ success: true, message, data });
 
-import Meal from "./meal.model.js"
-import Member from "../member/member.model.js"
+export const createMeal = asyncHandler(async (req, res) => {
+  const meal = await mealService.createMeal(req.validated.body);
+  send(res, 201, "Meal plan created successfully", meal);
+});
 
-export const createMeal=async(req,res)=>{
-    console.log("control is inside the createMeal")
+export const getAllMeals = asyncHandler(async (req, res) => {
+  const meals = await mealService.getMeals(req.validated.query);
+  send(res, 200, "Meal plans fetched successfully", meals);
+});
 
-    const {breakFast,midMorningSnack,lunch,eveningSnack,dinner,supplements,notes,selectedId,title}=req.body
+export const getMealById = asyncHandler(async (req, res) => {
+  const meal = await mealService.getMealById(req.validated.params.id);
+  send(res, 200, "Meal plan fetched successfully", meal);
+});
 
-    console.log("selectedId is printed below")
+export const updateMeal = asyncHandler(async (req, res) => {
+  const meal = await mealService.updateMeal(req.validated.params.id, req.validated.body);
+  send(res, 200, "Meal plan updated successfully", meal);
+});
 
-    console.log(selectedId)
-
-
-
-    const meal=await Meal.create({
-        title,
-        breakFast,
-        midMorningSnack,
-        lunch,
-        eveningSnack,
-        dinner,
-        supplements,
-        notes
-
-    })
-
-    console.log(meal)
-
-   const updatedMember=await Member.findByIdAndUpdate(selectedId,{mealPlan:meal._id},{new:true})
-
-   console.log(updatedMember)
-
-
-}
-
-
-export const getAllMeals=async(req,res)=>{
-    console.log("control is inside getAllMeals")
-
-    const mealList=await Meal.find()
-    console.log(mealList)
-}
+export const deleteMeal = asyncHandler(async (req, res) => {
+  await mealService.deleteMeal(req.validated.params.id);
+  send(res, 200, "Meal plan deleted successfully");
+});

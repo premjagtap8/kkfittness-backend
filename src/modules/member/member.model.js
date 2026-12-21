@@ -1,110 +1,103 @@
+import mongoose from "mongoose";
 
-import mongoose from "mongoose"
+// Plan assignments now live in the MemberPlan collection and payments in Fees,
+// so the old gymPlans[] and fees[] arrays are gone from this schema.
 
-
-const gymPlanSchema=new mongoose.Schema({
-
-    gymPlan:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"GymPlans"
-    },
-    price:{
-        type:Number,
-        required:true
-    },
-    discount:{
-        type:Number,
-        required:true
-    }
-
-
-
-})
-
-
-
-const memberSchema= new mongoose.Schema({
-
-    fullName:{
-        type:String,
-        required:true
-    },
-    phone:{
-        type:String,
-        required:true
-    },
-    email:{
-        type:String,
-        required:true
-    },
-    gender:{
-        type:String,
-        required:true
-    },
-    dateOfBirth:{
-        type:String,
-        required:true
-    },
-    address:{
-        type:String,
-        required:true
-    },
-    joiningDate:{
-        type:String,
-        required:true
-    },
-    medicalCondition:{
-        type:String,
-        required:true
-    },
-    emergencyContact:{
-        type:String,
-        required:true
-    },
-    photo:{
-        type:String,
-        required:true
-    },
-    status:{
-        type:String,
-        required:true
-    },
-    
-    
-    gymPlans:[
-        gymPlanSchema
-    ],
-
-    fees:[
-        {
-            type:mongoose.Schema.Types.ObjectId,
-            ref:"fees"
-        }
-    ]
-
-    ,
-
-    mealPlan:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"meal"
+const memberSchema = new mongoose.Schema(
+  {
+    // Auto-generated: GYM0001, GYM0002 ...
+    memberCode: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
     },
 
-    // attendance:[
-    //     {
-    //         type:mongoose.Schema.Types.ObjectId,
-    //         ref:"Attendance"
-    //     }
+    fullName: {
+      type: String,
+      required: [true, "Full name is required"],
+      trim: true,
+    },
 
-    // ]
-    
+    phone: {
+      type: String,
+      required: [true, "Phone is required"],
+      trim: true,
+    },
 
-})
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: "",
+    },
 
+    gender: {
+      type: String,
+      enum: {
+        values: ["Male", "Female", "Other"],
+        message: "Gender must be Male, Female or Other",
+      },
+    },
 
+    dateOfBirth: {
+      type: Date,
+    },
 
+    address: {
+      type: String,
+      trim: true,
+      default: "",
+    },
 
+    joiningDate: {
+      type: Date,
+      default: Date.now,
+    },
 
-const Member=mongoose.model("Member",memberSchema)
+    medicalConditions: {
+      type: String,
+      trim: true,
+      default: "",
+    },
 
+    emergencyContact: {
+      type: String,
+      trim: true,
+      default: "",
+    },
 
-export default Member
+    // e.g. /uploads/members/1765850000000-123456789.jpg
+    photo: {
+      type: String,
+      default: "",
+    },
+
+    status: {
+      type: String,
+      enum: {
+        values: ["active", "inactive"],
+        message: "Status must be active or inactive",
+      },
+      default: "active",
+    },
+
+    // Kept for the Meal Plans module
+    mealPlan: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "meal",
+      default: null,
+    },
+
+    // Soft delete: fees and plan history keep pointing at this member
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  { timestamps: true },
+);
+
+const Member = mongoose.model("Member", memberSchema);
+
+export default Member;

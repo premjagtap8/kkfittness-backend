@@ -1,34 +1,30 @@
-// import express from "express";
-// import { createMember, getAllMembers ,updateMember} from "./member.controller.js";
-// import { memberPhotoUpload } from "../../common/middleware/upload.middleware.js";
+import express from "express";
+import {
+  createMeal,
+  getAllMeals,
+  getMealById,
+  updateMeal,
+  deleteMeal,
+} from "./meal.controller.js";
+import {
+  createMealSchema,
+  updateMealSchema,
+  mealIdParamSchema,
+  listMealsQuerySchema,
+} from "./meal.validation.js";
+import { validate } from "../../common/middleware/validate.middleware.js";
+import { verifyToken, requirePermission } from "../../common/middleware/auth.middleware.js";
 
+const router = express.Router();
 
-// const router = express.Router();
+// Everything here needs a login AND the "mealPlans" permission (the admin always passes),
+// for reads as well as writes.
+router.use(verifyToken, requirePermission("mealPlans"));
 
-// // "photo" must match the field name used in the frontend FormData
-// router.post("/", memberPhotoUpload.single("photo"), createMember);
+router.post("/", validate({ body: createMealSchema }), createMeal);
+router.get("/", validate({ query: listMealsQuerySchema }), getAllMeals);
+router.get("/:id", validate({ params: mealIdParamSchema }), getMealById);
+router.patch("/:id", validate({ params: mealIdParamSchema, body: updateMealSchema }), updateMeal);
+router.delete("/:id", validate({ params: mealIdParamSchema }), deleteMeal);
 
-// router.get("/", getAllMembers);
-
-
-// router.patch("/:id/plans",updateMember)
-
-// export default router;
-
-
-import express from "express"
-
-import { getAllMeals,createMeal } from "./meal.controller.js"
-
-
-
-const router=express.Router()
-
-
-router.get("/",getAllMeals)
-
-
-router.post("/",createMeal)
-
-
-export default router
+export default router;

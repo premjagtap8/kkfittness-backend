@@ -1,34 +1,49 @@
-// import express from "express";
-// import { createMember, getAllMembers ,updateMember} from "./member.controller.js";
-// import { memberPhotoUpload } from "../../common/middleware/upload.middleware.js";
+import express from "express";
+import {
+  createFee,
+  getAllFees,
+  getFeeById,
+  addPayment,
+  updateFee,
+} from "./fees.controller.js";
+import {
+  createFeeSchema,
+  addPaymentSchema,
+  updateFeeSchema,
+  feeIdParamSchema,
+  listFeesQuerySchema,
+} from "./fees.validation.js";
+import { validate } from "../../common/middleware/validate.middleware.js";
+import { verifyToken, requirePermission } from "../../common/middleware/auth.middleware.js";
 
+const router = express.Router();
 
-// const router = express.Router();
+// Fee data is money, so everything here needs a login AND the "feeManagement" permission
+// (the admin always passes), for reads as well as writes.
+router.use(verifyToken, requirePermission("feeManagement"));
 
-// // "photo" must match the field name used in the frontend FormData
-// router.post("/", memberPhotoUpload.single("photo"), createMember);
+// POST   /api/fees                 create a fee for an existing member plan
+router.post("/", validate({ body: createFeeSchema }), createFee);
 
-// router.get("/", getAllMembers);
+// GET    /api/fees                 list
+//        (?search= &status=all|pending|partial|paid|overdue &memberId= &memberPlanId= &page= &limit=)
+router.get("/", validate({ query: listFeesQuerySchema }), getAllFees);
 
+// GET    /api/fees/:id             one fee, with its payment history
+router.get("/:id", validate({ params: feeIdParamSchema }), getFeeById);
 
-// router.patch("/:id/plans",updateMember)
+// POST   /api/fees/:id/payments    collect (part of) the balance
+router.post(
+  "/:id/payments",
+  validate({ params: feeIdParamSchema, body: addPaymentSchema }),
+  addPayment,
+);
 
-// export default router;
+// PATCH  /api/fees/:id             edit due date / notes
+router.patch(
+  "/:id",
+  validate({ params: feeIdParamSchema, body: updateFeeSchema }),
+  updateFee,
+);
 
-import {createFee,getAllFees} from "./fees.controller.js"
-
-
-import express from "express"
-
-
-const router=express.Router()
-
-
-router.post("/",createFee)
-
-
-router.get("/",getAllFees)
-
-
-export default router
-
+export default router;

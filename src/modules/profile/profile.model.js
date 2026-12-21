@@ -1,72 +1,17 @@
+import mongoose from "mongoose";
 
+const profileSchema = new mongoose.Schema(
+  {
+    gymName: { type: String, required: true, trim: true },
+    ownerName: { type: String, required: true, trim: true },
+    gstNumber: { type: String, trim: true, uppercase: true },
+    address: { type: String, trim: true },
+    city: { type: String, trim: true },
+    state: { type: String, trim: true },
+    pincode: { type: String, trim: true },
+    logo: { type: String }, // e.g. /uploads/profile/1700000000-123.png
+  },
+  { timestamps: true }
+);
 
-
-import mongoose from "mongoose"
-
-
-
-const profileSchema=new mongoose.Schema({
-
-    gymName:{
-        type:String,
-        required:true
-    },
-    ownerName:{
-        type:String,
-        required:true
-    },
-    email:{
-        type:String,
-        required:true
-    },
-    phone:{
-        type:String,
-        required:true
-    },
-    gstNumber:{
-        type:String,
-        required:true
-    },
-    address:{
-        type:String,
-        required:true
-    },
-    city:{
-        type:String,
-        required:true
-    },
-    state:{
-        type:String,
-        required:true
-    },
-    pinCode:{
-        type:String,
-        required:true
-    },
-    password:{
-        type:String,
-        required:true
-    },
-    gymLogo:{
-        type:String,
-        required:true
-    },
-    subScription:{
-        status:{
-            type:String,
-            required:true
-        },
-        expires:{
-            type:String,
-            required:true
-        }
-    }
-    
-})
-
-
-
-const Profile=mongoose.model("Profile",profileSchema)
-
-
-export default Profile
+export default mongoose.model("Profile", profileSchema);

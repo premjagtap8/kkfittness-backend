@@ -1,89 +1,73 @@
+import * as memberService from "./member.service.js";
+import asyncHandler from "../../common/utils/asyncHandler.js";
 
-import GymPlans from "../gymPlans/gymPlans.models.js";
-import Member from "./member.model.js"
+// Turns the uploaded file (if any) into the path we store and the frontend loads.
+// Returns "" when no photo was sent.
+const getPhotoPath = (req) => (req.file ? `/uploads/members/${req.file.filename}` : "");
 
-export const createMember=async(req,res)=>{
+export const createMember = asyncHandler(async (req, res) => {
+  const member = await memberService.createMember(req.validated.body, getPhotoPath(req));
 
-    const {fullName,phone,email,gender,dateOfBirth,address,joiningDate,medicalCondition,emergencyContact,status,gymPlans}=req.body
+  res.status(201).json({
+    success: true,
+    message: "Member created successfully",
+    data: member,
+  });
+});
 
-    console.log("file:", req.file);
-console.log("body:", req.body);
+export const getAllMembers = asyncHandler(async (req, res) => {
+  const { items, pagination } = await memberService.getMembers(req.validated.query);
 
-    console.log("control is  inside the createMember method")
-    const photo = `/uploads/members/${req.file.filename}`;
+  res.status(200).json({
+    success: true,
+    message: "Members fetched successfully",
+    data: items,
+    pagination,
+  });
+});
 
+export const getMemberById = asyncHandler(async (req, res) => {
+  const member = await memberService.getMemberById(req.validated.params.id);
 
+  res.status(200).json({
+    success: true,
+    message: "Member fetched successfully",
+    data: member,
+  });
+});
 
-    const newMember=await Member.create({
-        fullName,
-        phone,
-        email,
-        gender,
-        dateOfBirth,
-        address,
-        joiningDate,
-        medicalCondition,
-        emergencyContact,
-        photo,
-        status,
-        gymPlans
+export const updateMember = asyncHandler(async (req, res) => {
+  const member = await memberService.updateMember(
+    req.validated.params.id,
+    req.validated.body,
+    getPhotoPath(req),
+  );
 
+  res.status(200).json({
+    success: true,
+    message: "Member updated successfully",
+    data: member,
+  });
+});
 
-    })
+export const deleteMember = asyncHandler(async (req, res) => {
+  await memberService.deleteMember(req.validated.params.id);
 
-}
+  res.status(200).json({
+    success: true,
+    message: "Member deleted successfully",
+  });
+});
 
+export const updateMemberMeal = asyncHandler(async (req, res) => {
+  const member = await memberService.updateMemberMealPlan(
+    req.validated.params.id,
+    req.validated.body.mealId,
+  );
 
-
-export const getAllMembers=async(req,res)=>{
-    console.log("control is inside the getAllMembers")
-
-    const members = await Member.find().populate("gymPlans.gymPlan");
-
-    return res.status(200).json({status:true,message:"member fetched successfully",data:members})
-}
-
-
-
-
-export const updateMember=async(req,res)=>{
-    console.log("control is inside the updateMember")
-    console.log(req.body)
-    const memberId=req.params.id;
-     const {gymPlans,discount}=req.body
-     console.log(gymPlans)
-   const gymPlanDocument=await GymPlans.findById(gymPlans)
-   
-    console.log("gymplan which the user selected is description is written below")
-   console.log(gymPlanDocument.description)
-   console.log(discount)
-
-   const arr=[{gymPlan:gymPlans,discount:discount,price:gymPlanDocument.price}]
-   
-
-
-
-  const updatedMember=await Member.findByIdAndUpdate(memberId,{gymPlans:arr},{new:true})
-
-  res.status(200).json({message:"document is updated successfully"})
-
-  
-}
-
-
-
-export const updateMemberMeal=async(req,res)=>{
-    console.log("control is inside updateMemberMeal")
-
-    const {id}=req.params
-
-    const {mealId}=req.body
-
-    const updatedMember=await Member.findByIdAndUpdate(id,{mealPlan:mealId},{new:true})
-
-    console.log("member document is updated successfully")
-
-    console.log(updatedMember)
-
-
-}
+  res.status(200).json({
+    success: true,
+    message: "Member meal plan updated successfully",
+    data: member,
+  });
+});

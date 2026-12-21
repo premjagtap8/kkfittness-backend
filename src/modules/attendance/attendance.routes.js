@@ -1,38 +1,41 @@
-// import express from "express";
-// import { createMember, getAllMembers ,updateMember,updateMemberMeal} from "./member.controller.js";
-// import { memberPhotoUpload } from "../../common/middleware/upload.middleware.js";
+import express from "express";
+import {
+  getAttendanceSheet,
+  markAttendance,
+  markAllAttendance,
+  removeAttendance,
+  getMonthlyReport,
+} from "./attendance.controller.js";
+import {
+  markAttendanceSchema,
+  markAllAttendanceSchema,
+  attendanceIdParamSchema,
+  attendanceSheetQuerySchema,
+  monthlyReportQuerySchema,
+} from "./attendance.validation.js";
+import { validate } from "../../common/middleware/validate.middleware.js";
+import { verifyToken, requirePermission } from "../../common/middleware/auth.middleware.js";
 
+const router = express.Router();
 
-// const router = express.Router();
+// Everything here needs a login AND the "attendance" permission (the admin always passes),
+// for reads as well as writes.
+router.use(verifyToken, requirePermission("attendance"));
 
-// // "photo" must match the field name used in the frontend FormData
-// router.post("/", memberPhotoUpload.single("photo"), createMember);
+// GET    /api/attendance           the daily sheet: cards + member rows
+//        (?date=YYYY-MM-DD  ?search=  ?page=  ?limit=)
+router.get("/", validate({ query: attendanceSheetQuerySchema }), getAttendanceSheet);
 
-// router.get("/", getAllMembers);
+// GET    /api/attendance/report    Monthly Report (?month=YYYY-MM  ?search=)
+router.get("/report", validate({ query: monthlyReportQuerySchema }), getMonthlyReport);
 
+// POST   /api/attendance           Present / Absent for one member (marking again changes it)
+router.post("/", validate({ body: markAttendanceSchema }), markAttendance);
 
-// router.patch("/:id/plans",updateMember)
+// POST   /api/attendance/bulk      All Present / All Absent
+router.post("/bulk", validate({ body: markAllAttendanceSchema }), markAllAttendance);
 
+// DELETE /api/attendance/:id       take a mark back
+router.delete("/:id", validate({ params: attendanceIdParamSchema }), removeAttendance);
 
-// router.patch("/:id/mealPlan",updateMemberMeal)
-
-// export default router;
-
-
-import { getAllAttendance,createAttendance } from "./attendance.controller.js"
-
-
-
-import express from "express"
-
-
-const router=express.Router()
-
-
-router.get("/",getAllAttendance)
-
-
-router.post("/",createAttendance)
-
-
-export default router
+export default router;
