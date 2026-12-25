@@ -14,6 +14,7 @@ import { notFound, errorHandler } from "./common/middleware/error.middleware.js"
 import bodyProgressRoutes from "./modules/bodyProgress/bodyProgress.routes.js";
 import userRoutes from "./modules/user/user.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 
 dotenv.config();
 
@@ -42,6 +43,12 @@ app.use("/api/member-plans", memberPlanRoutes);
 app.use("/api/body-progress", bodyProgressRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes); // staff routes: /api/users/staff
+
+
+app.use("/api/dashboard", dashboardRoutes);
+
+
+
 
 // Must come after all the routes
 app.use(notFound);
